@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>头像框替换与调整系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: #4e54c8;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            background: #3f43b0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .preview-container {
+            width: 300px;
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            cursor: move;
+        }
+        
+        .avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.1s;
+        }
+        
+        .frame {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .frame-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .frame-option {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .frame-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .frame-option.active {
+            border-color: #4e54c8;
+            box-shadow: 0 0 15px rgba(78, 84, 200, 0.7);
+        }
+        
+        .frame-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .zoom-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .zoom-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        
+        .zoom-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .zoom-value {
+            min-width: 50px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .upload-section, .preview-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>头像框替换与调整系统</h1>
+            <p class="subtitle">上传头像和头像框，调整位置创建个性化头像</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2 class="section-title">上传区域</h2>
+                
+                <div class="upload-area" id="avatarUploadArea">
+                    <div class="upload-icon">👤</div>
+                    <p class="upload-text">点击上传头像</p>
+                    <p class="upload-text">支持 JPG, PNG 格式</p>
+                    <input type="file" id="avatarInput" class="hidden" accept="image/*">
+                </div>
+                
+                <div class="upload-area" id="frameUploadArea">
+                    <div class="upload-icon">🖼️</div>
+                    <p class="upload-text">点击上传头像框</p>
+                    <p class="upload-text">支持 PNG 格式（透明背景）</p>
+                    <input type="file" id="frameInput" class="hidden" accept="image/*">
+                </div>
+                
+                <div class="zoom-controls">
+                    <div class="zoom-btn" id="zoomOut">-</div>
+                    <div class="zoom-value" id="zoomValue">100%</div>
+                    <div class="zoom-btn" id="zoomIn">+</div>
+                </div>
+                
+                <button class="btn" id="resetBtn" style="margin-top: 20px;">重置所有</button>
+            </div>
+            
+            <div class="preview-section">
+                <h2 class="section-title">预览区域</h2>
+                
+                <div class="preview-container" id="previewContainer">
+                    <img id="avatarPreview" class="avatar" src="https://via.placeholder.com/300" alt="头像预览">
+                    <img id="framePreview" class="frame" src="" alt="头像框预览">
+                </div>
+                
+                <h3 class="section-title">选择头像框</h3>
+                <div class="frame-options">
+                    <div class="frame-option active" data-frame="">
+                        <img src="https://via.placeholder.com/70/ffffff/000000?text=无" alt="无框">
+                    </div>
+                    <div class="frame-option" data-frame="frame1">
+                        <img src="https://via.placeholder.com/70/4e54c8/ffffff?text=框1" alt="框1">
+                    </div>
+                    <div class="frame-option" data-frame="frame2">
+                        <img src="https://via.placeholder.com/70/ff6b6b/ffffff?text=框2" alt="框2">
+                    </div>
+                    <div class="frame-option" data-frame="frame3">
+                        <img src="https://via.placeholder.com/70/51cf66/ffffff?text=框3" alt="框3">
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn" id="saveBtn">保存头像</button>
+                    <button class="btn btn-secondary" id="downloadBtn">下载头像</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const avatarUploadArea = document.getElementById('avatarUploadArea');
+            const frameUploadArea = document.getElementById('frameUploadArea');
+            const avatarInput = document.getElementById('avatarInput');
+            const frameInput = document.getElementById('frameInput');
+            const avatarPreview = document.getElementById('avatarPreview');
+            const framePreview = document.getElementById('framePreview');
+            const frameOptions = document.querySelectorAll('.frame-option');
+            const saveBtn = document.getElementById('saveBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const previewContainer = document.getElementById('previewContainer');
+            const zoomInBtn = document.getElementById('zoomIn');
+            const zoomOutBtn = document.getElementById('zoomOut');
+            const zoomValue = document.getElementById('zoomValue');
+            
+            // 当前选中的头像框
+            let currentFrame = '';
+            
+            // 头像位置和缩放状态
+            let avatarPosition = { x: 0, y: 0 };
+            let avatarScale = 1;
+            let isDragging = false;
+            let dragStart = { x: 0, y: 0 };
+            
+            // 头像上传
+            avatarUploadArea.addEventListener('click', () => {
+                avatarInput.click();
+            });
+            
+            avatarInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        avatarPreview.src = e.target.result;
+                        // 重置位置和缩放
+                        avatarPosition = { x: 0, y: 0 };
+                        avatarScale = 1;
+                        updateAvatarTransform();
+                        updateZoomValue();
+                    }
+                    
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            
+            // 头像框上传
+            frameUploadArea.addEventListener('click', () => {
+                frameInput.click();
+            });
+            
+            frameInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        framePreview.src = e.target.result;
+                        currentFrame = 'custom';
+                        
+                        // 更新选中的头像框
+                        frameOptions.forEach(option => {
+                            option.classList.remove('active');
+                        });
+                    }
+                    
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            
+            // 选择预设头像框
+            frameOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    frameOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const frameType = this.getAttribute('data-frame');
+                    currentFrame = frameType;
+                    
+                    if (frameType === '') {
+                        framePreview.src = '';
+                    } else {
+                        // 在实际应用中，这里应该使用真实头像框的URL
+                        framePreview.src = `https://via.placeholder.com/300/4e54c8/ffffff?text=${frameType}`;
+                    }
+                });
+            });
+            
+            // 头像拖拽功能
+            previewContainer.addEventListener('mousedown', startDrag);
+            previewContainer.addEventListener('touchstart', startDrag);
+            
+            function startDrag(e) {
+                e.preventDefault();
+                isDragging = true;
+                
+                if (e.type === 'mousedown') {
+                    dragStart.x = e.clientX - avatarPosition.x;
+                    dragStart.y = e.clientY - avatarPosition.y;
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                } else {
+                    const touch = e.touches[0];
+                    dragStart.x = touch.clientX - avatarPosition.x;
+                    dragStart.y = touch.clientY - avatarPosition.y;
+                    document.addEventListener('touchmove', drag);
+                    document.addEventListener('touchend', stopDrag);
+                }
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                let clientX, clientY;
+                
+                if (e.type === 'mousemove') {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                } else {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                }
+                
+                avatarPosition.x = clientX - dragStart.x;
+                avatarPosition.y = clientY - dragStart.y;
+                
+                updateAvatarTransform();
+            }
+            
+            function stopDrag() {
+                isDragging = false;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('touchend', stopDrag);
+            }
+            
+            // 缩放功能
+            zoomInBtn.addEventListener('click', function() {
+                avatarScale += 0.1;
+                updateAvatarTransform();
+                updateZoomValue();
+            });
+            
+            zoomOutBtn.addEventListener('click', function() {
+                if (avatarScale > 0.2) {
+                    avatarScale -= 0.1;
+                    updateAvatarTransform();
+                    updateZoomValue();
+                }
+            });
+            
+            function updateAvatarTransform() {
+                avatarPreview.style.transform = `translate(${avatarPosition.x}px, ${avatarPosition.y}px) scale(${avatarScale})`;
+            }
+            
+            function updateZoomValue() {
+                zoomValue.textContent = `${Math.round(avatarScale * 100)}%`;
+            }
+            
+            // 保存头像
+            saveBtn.addEventListener('click', function() {
+                // 创建一个canvas来合并头像和头像框
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 300;
+                canvas.height = 300;
+                
+                // 绘制头像（考虑位置和缩放）
+                ctx.save();
+                ctx.translate(avatarPosition.x + 150, avatarPosition.y + 150);
+                ctx.scale(avatarScale, avatarScale);
+                ctx.drawImage(avatarPreview, -150, -150, 300, 300);
+                ctx.restore();
+                
+                // 如果有头像框，绘制头像框
+                if (framePreview.src && framePreview.src !== '') {
+                    ctx.drawImage(framePreview, 0, 0, 300, 300);
+                }
+                
+                // 在实际应用中，这里应该将图像上传到服务器
+                // 这里我们只是显示一个提示
+                alert('头像已保存！');
+            });
+            
+            // 下载头像
+            downloadBtn.addEventListener('click', function() {
+                // 创建一个canvas来合并头像和头像框
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 300;
+                canvas.height = 300;
+                
+                // 绘制头像（考虑位置和缩放）
+                ctx.save();
+                ctx.translate(avatarPosition.x + 150, avatarPosition.y + 150);
+                ctx.scale(avatarScale, avatarScale);
+                ctx.drawImage(avatarPreview, -150, -150, 300, 300);
+                ctx.restore();
+                
+                // 如果有头像框，绘制头像框
+                if (framePreview.src && framePreview.src !== '') {
+                    ctx.drawImage(framePreview, 0, 0, 300, 300);
+                }
+                
+                // 创建下载链接
+                const link = document.createElement('a');
+                link.download = 'my-avatar-with-frame.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+            
+            // 重置所有
+            resetBtn.addEventListener('click', function() {
+                avatarPreview.src = 'https://via.placeholder.com/300';
+                framePreview.src = '';
+                avatarInput.value = '';
+                frameInput.value = '';
+                
+                // 重置位置和缩放
+                avatarPosition = { x: 0, y: 0 };
+                avatarScale = 1;
+                updateAvatarTransform();
+                updateZoomValue();
+                
+                frameOptions.forEach(option => {
+                    option.classList.remove('active');
+                });
+                
+                // 激活"无框"选项
+                frameOptions[0].classList.add('active');
+                currentFrame = '';
+            });
+        });
+    </script>
+</body>
+</html>
